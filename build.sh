@@ -59,6 +59,7 @@ install_dependencies() {
     log_info "安装构建依赖..."
     
     sudo apt update
+    sudo apt upgrade
     sudo apt install -y \
         build-essential ccache ecj fastjar file g++ gawk \
         gettext git java-propose-classpath libelf-dev libncurses5-dev \
