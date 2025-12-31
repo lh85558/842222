@@ -25,4 +25,68 @@ jobs:
           python3-distutils python3-setuptools python3-dev rsync subversion \
           swig time xsltproc zlib1g-dev
         
-    - name
+    - name: Free up disk space
+      run: |
+        sudo rm -rf /usr/share/dotnet
+        sudo rm -rf /opt/ghc
+        sudo rm -rf "/usr/local/share/boost"
+        sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+        
+    - name: Cache OpenWrt source
+      uses: actions/cache@v4
+      with:
+        path: openwrt
+        key: openwrt-${{ hashFiles('.config') }}
+        
+    - name: Download OpenWrt source
+      run: |
+        if [ ! -d "openwrt" ]; then
+          git clone https://github.com/openwrt/openwrt.git -b v23.05.3
+        fi
+        
+    - name: Update and install feeds
+      run: |
+        cd openwrt
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
+        
+    - name: Apply configuration
+      run: |
+        cd openwrt
+        cp ../.config .
+        make defconfig
+        
+    - name: Download packages
+      run: |
+        cd openwrt
+        make download -j$(nproc)
+        
+    - name: Compile firmware
+      run: |
+        cd openwrt
+        make -j$(nproc) V=s
+        
+    - name: Copy firmware files
+      run: |
+        mkdir -p output
+        cp openwrt/bin/targets/ar71xx/generic/*sysupgrade.bin output/ 2>/dev/null || true
+        cp openwrt/bin/targets/ar71xx/generic/*factory.bin output/ 2>/dev/null || true
+        
+    - name: Upload firmware artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: openwrt-tp842n-v3-firmware
+        path: output/
+        
+    - name: Generate release info
+      run: |
+        echo "构建时间: $(date)" > release-info.txt
+        echo "OpenWrt 版本: 23.05.3" >> release-info.txt
+        echo "目标设备: TP842N-V3" >> release-info.txt
+        echo "固件大小: $(du -h output/*sysupgrade.bin 2>/dev/null | cut -f1)" >> release-info.txt
+        
+    - name: Upload release info
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-info
+        path: release-info.txt

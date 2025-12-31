@@ -1,0 +1,104 @@
+# OpenWrt 构建忽略文件
+
+# OpenWrt 源码目录
+openwrt/
+openwrt-*/
+
+# 构建输出
+bin/
+build_dir/
+staging_dir/
+tmp/
+logs/
+
+# 固件输出
+output/
+release-*/
+*.bin
+*.tar.gz
+*.md5
+*.sha256
+
+# 临时文件
+*.tmp
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# 配置文件备份
+.config.old
+.config.bak
+feeds.conf
+
+# 下载的文件
+dl/
+downloads/
+
+# 缓存文件
+.ccache/
+.cache/
+
+# IDE 文件
+.vscode/
+.idea/
+*.iml
+
+# 密钥和证书
+*.key
+*.pem
+*.crt
+*.p12
+
+# 本地配置
+local.conf
+local.mk
+
+# 自定义文件备份
+files.bak/
+custom-files/
+
+# 构建日志
+*.log
+build-*.log
+
+# 临时构建文件
+*.ipk
+*.deb
+*.rpm
+
+# 内核模块
+*.ko
+*.mod
+
+# 压缩包
+*.zip
+*.7z
+*.rar
+
+# 文档构建
+docs/_build/
+docs/.doctrees/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+ENV/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 其他
+*.bak
+*.orig
+*.rej
+*.patch
+*.diff
