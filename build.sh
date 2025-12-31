@@ -62,7 +62,7 @@ install_dependencies() {
     sudo apt install -y \
         build-essential ccache ecj fastjar file g++ gawk \
         gettext git java-propose-classpath libelf-dev libncurses5-dev \
-        libncursesw5-dev libssl-dev python python2.7-dev python3 unzip wget \
+        libncursesw5-dev libssl-dev 2to3 python2 python-is-python3 python3 unzip wget \
         python3-distutils python3-setuptools python3-dev rsync subversion \
         swig time xsltproc zlib1g-dev
         
@@ -74,7 +74,7 @@ download_source() {
     log_info "下载 OpenWrt 源码..."
     
     if [ ! -d "$BUILD_DIR" ]; then
-        git clone https://github.com/openwrt/openwrt.git "$BUILD_DIR" -b v${OPENWRT_VERSION}
+        git clone https://gitcode.com/lh85558/openwrt.git "$BUILD_DIR" -b v${OPENWRT_VERSION}
     else
         log_info "源码目录已存在，更新源码..."
         cd "$BUILD_DIR"
