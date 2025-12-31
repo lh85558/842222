@@ -1,0 +1,9 @@
+# 系统定时任务
+# 每周日凌晨 3 点自动重启
+0 3 * * 0 /sbin/reboot
+
+# 每天凌晨 2 点清理 CUPS 日志
+0 2 * * * /bin/rm -f /var/log/cups/*.log.*
+
+# 每小时检查一次打印机状态
+0 * * * * /usr/bin/lpstat -p > /dev/null 2>&1

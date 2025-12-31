@@ -1,0 +1,49 @@
+#!/bin/sh
+# CUPS 打印服务器初始化配置
+
+# 启用 CUPS 服务
+uci set cups.config.enabled='1'
+uci set cups.config.port='631'
+uci set cups.config.remote_access='0'
+uci commit cups
+
+# 设置系统主机名
+uci set system.@system[0].hostname='THDN-PrintServer'
+uci set system.@system[0].timezone='CST-8'
+uci commit system
+
+# 设置网络
+uci set network.lan.ipaddr='192.168.10.1'
+uci set network.lan.netmask='255.255.255.0'
+uci commit network
+
+# 设置 WiFi
+uci set wireless.radio0.channel='6'
+uci set wireless.radio0.country='CN'
+uci set wireless.radio0.htmode='HT20'
+uci set wireless.radio0.txpower='20'
+
+uci set wireless.default_radio0.ssid='THDN-dayin'
+uci set wireless.default_radio0.encryption='psk2'
+uci set wireless.default_radio0.key='thdn12345678'
+uci set wireless.default_radio0.wmm='0'
+uci commit wireless
+
+# 启用 CUPS 和打印守护进程
+/etc/init.d/cups-setup enable
+/etc/init.d/print-daemon enable
+/etc/init.d/cron enable
+
+# 设置定时重启
+echo "0 3 * * 0 /sbin/reboot" >> /etc/crontabs/root
+echo "0 2 * * * /bin/rm -f /var/log/cups/*.log.*" >> /etc/crontabs/root
+echo "0 * * * * /usr/bin/lpstat -p > /dev/null 2>&1" >> /etc/crontabs/root
+
+# 重启 cron 服务
+/etc/init.d/cron restart
+
+# 设置 root 和 admin 密码
+echo 'root:$1$thdn1234$8QG5b1JxJ5XQ2sVwY8z9p0:18000:0:99999:7:::' > /etc/shadow
+echo 'admin:$1$thdn1234$8QG5b1JxJ5XQ2sVwY8z9p0:18000:0:99999:7:::' >> /etc/shadow
+
+exit 0
