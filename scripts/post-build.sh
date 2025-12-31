@@ -238,4 +238,40 @@ show_build_summary() {
     echo "  ./scripts/flash-firmware.sh -t $OUTPUT_DIR/*sysupgrade.bin"
     echo ""
     echo "创建发布:"
-    echo
+    echo "  ./scripts/make-release.sh"
+}
+
+# 清理临时文件
+cleanup_temp_files() {
+    log_step "清理临时文件"
+    
+    # 清理 OpenWrt 临时文件
+    if [ -d "$OPENWRT_DIR/tmp" ]; then
+        rm -rf "$OPENWRT_DIR/tmp"/*
+        log_info "清理 OpenWrt 临时文件"
+    fi
+    
+    # 清理下载缓存（可选）
+    # if [ -d "$OPENWRT_DIR/dl" ]; then
+    #     find "$OPENWRT_DIR/dl" -type f -mtime +7 -delete
+    #     log_info "清理旧下载文件"
+    # fi
+}
+
+# 主函数
+main() {
+    log_info "开始 OpenWrt 构建后处理"
+    
+    check_build_result
+    copy_firmware_files
+    generate_build_info
+    verify_firmware
+    generate_checksums
+    cleanup_temp_files
+    show_build_summary
+    
+    log_info "构建后处理完成！"
+}
+
+# 运行主函数
+main "$@"
